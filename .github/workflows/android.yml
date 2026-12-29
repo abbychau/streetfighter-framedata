@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+# 逐次執行，避免較舊的一次最後才完成，蓋過新的 APK
+concurrency:
+  group: android
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -85,3 +89,22 @@ jobs:
         with:
           name: screenshots
           path: shots
+
+  # 網站的下載連結指向這個固定的 Release，每次只更換檔案
+  release:
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.test.result != 'failure' && github.ref == 'refs/heads/main' }}
+    needs: [build, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: sf6-framedata-apk
+      - run: |
+          gh release upload android sf6-framedata.apk --clobber
+          gh api -X PATCH "repos/$GH_REPO/git/refs/tags/android" -f sha="$GITHUB_SHA" -F force=true --silent

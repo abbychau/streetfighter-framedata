@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchIcon } from "lucide-react";
+import { DownloadIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,9 @@ import type { Locale } from "@/lib/i18n";
 import type { Character } from "@/lib/types";
 import { PageTitle, useLanguage } from "./language";
 import { Portrait } from "./portrait";
+
+/** 每次推送後由 .github/workflows/android.yml 更新，網址不變 */
+const APK_URL = "https://github.com/abbychau/streetfighter-framedata/releases/download/android/sf6-framedata.apk";
 
 export function CharacterList({ characters, date }: { characters: Character[]; date: Record<Locale, string> }) {
   const { locale, t: dict } = useLanguage();
@@ -23,6 +26,13 @@ export function CharacterList({ characters, date }: { characters: Character[]; d
           <p className="mt-2 text-muted-foreground tabular-nums">
             {t.summary(characters.filter((c) => c.moveCount).length, total, date[locale])}
           </p>
+          <a
+            href={APK_URL}
+            className="mt-2 inline-flex items-center gap-1.5 py-1 font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2"
+          >
+            <DownloadIcon className="size-4 shrink-0" />
+            {t.app}
+          </a>
         </div>
         <form action="/search/" className="flex w-full gap-2 sm:w-96">
           <Input name="q" type="search" aria-label={dict.header.search} placeholder={t.searchPlaceholder} />

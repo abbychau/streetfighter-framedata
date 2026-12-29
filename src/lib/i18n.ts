@@ -43,6 +43,7 @@ const zh = {
     search: "搜尋",
     card: (vitality: number | null, moves: number) => `體力 ${vitality}，${moves} 招`,
     cardEmpty: "官網尚未公佈數據",
+    app: "下載 Android App（可離線使用，約 4 MB）",
   },
   character: {
     summary: (vitality: number | null, moves: number) => `體力 ${vitality}，${moves} 招，`,
@@ -299,6 +300,7 @@ const en: Dict = {
     search: "Search",
     card: (vitality, moves) => `${vitality} health, ${plural(moves, "move")}`,
     cardEmpty: "No official data yet",
+    app: "Download the Android app (works offline, about 4 MB)",
   },
   character: {
     summary: (vitality, moves) => `${vitality} health, ${plural(moves, "move")}, `,
