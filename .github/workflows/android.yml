@@ -2,7 +2,7 @@ name: 打包 Android App
 
 on:
   push:
-    branches: [main, android-app]
+    branches: [main]
     paths-ignore: ["**.md"]
   workflow_dispatch:
     inputs:
@@ -58,7 +58,7 @@ jobs:
           path: ${{ runner.temp }}/sf6-framedata.apk
 
   test:
-    if: inputs.test || github.ref == 'refs/heads/android-app'
+    if: inputs.test
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
