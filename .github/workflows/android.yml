@@ -1,0 +1,87 @@
+name: 打包 Android App
+
+on:
+  push:
+    branches: [main, android-app]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 在模擬器測試
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "9.9.3"
+      - run: npm ci
+      - run: npm run build
+      - name: 打包並簽署
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12" VERSION_NAME="$(date -u +%Y.%m.%d)"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          gradle --no-daemon assembleRelease
+          rm "$ANDROID_KEYSTORE_FILE"
+          mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/sf6-framedata.apk"
+      - name: 檢查 APK
+        run: |
+          T="$(ls -d "$ANDROID_HOME"/build-tools/36.* | tail -1)"
+          "$T/apksigner" verify --print-certs "$RUNNER_TEMP/sf6-framedata.apk"
+          "$T/aapt2" dump badging "$RUNNER_TEMP/sf6-framedata.apk" | grep -E "^package|permission|sdkVersion|targetSdk|application-label"
+          unzip -l "$RUNNER_TEMP/sf6-framedata.apk" | grep -c assets/_next/
+          ls -l "$RUNNER_TEMP/sf6-framedata.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sf6-framedata-apk
+          path: ${{ runner.temp }}/sf6-framedata.apk
+
+  test:
+    if: inputs.test || github.ref == 'refs/heads/android-app'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: sf6-framedata-apk
+      - name: 啟用 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: python3 android/smoke_test.py sf6-framedata.apk shots
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: shots

@@ -1,0 +1,44 @@
+plugins {
+    id "com.android.application"
+}
+
+def keystore = System.getenv("ANDROID_KEYSTORE_FILE")
+
+android {
+    namespace = "md.abby.streetfighter6"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "md.abby.streetfighter6"
+        minSdk = 26
+        targetSdk = 36
+        // 每次打包都要比上一次大，否則 Android 不會更新
+        versionCode = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+        versionName = System.getenv("VERSION_NAME") ?: "dev"
+    }
+
+    // 網站的建置結果（npm run build）直接成為 App 的資源
+    sourceSets.main.assets.srcDirs = ["../../out"]
+    // 預設會略過底線開頭的資料夾，但網站的程式都在 _next/
+    androidResources.ignoreAssetsPattern = "!.git:!.DS_Store"
+
+    signingConfigs {
+        if (keystore) release {
+            storeFile = file(keystore)
+            storeType = "pkcs12"
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = "sf6"
+            keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false
+            if (keystore) signingConfig = signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}

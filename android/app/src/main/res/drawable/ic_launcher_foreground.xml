@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 三段幀數條：發生、持續、硬直 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#16A06A" android:pathData="M27,33h30v11h-30z" />
+    <path android:fillColor="#E11D55" android:pathData="M41,49h22v11h-22z" />
+    <path android:fillColor="#3B82F6" android:pathData="M47,65h34v11h-34z" />
+</vector>
