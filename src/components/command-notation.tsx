@@ -20,12 +20,13 @@ const BUTTON: Record<string, [string, string]> = {
   modern_dl: ["DI", "bg-slate-600"], modern_dp: ["DP", "bg-slate-600"], "key-all": ["攻", "bg-slate-600"],
 };
 
+/** 需要按住蓄力的方向以黃底顯示，例如 [4]6 的 4、[2]8 的 2 */
 function Arrow({ token }: { token: string }) {
   const charge = /-(l|d|r)c$/.test(token);
   return (
     <svg
       viewBox="0 0 16 16"
-      className={cn("size-4 shrink-0", charge && "rounded-xs bg-foreground text-background")}
+      className={cn("size-4 shrink-0", charge && "rounded-xs bg-yellow-400 text-black")}
       style={{ transform: `rotate(${ANGLE[token]}deg)` }}
     >
       <path d="M2 6.2h6V2.6L14.2 8 8 13.4V9.8H2z" fill="currentColor" />
