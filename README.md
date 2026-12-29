@@ -82,6 +82,16 @@ npm run dev
 
 網站是純靜態檔案，沒有伺服器：`npm run build` 會把全部頁面輸出到 `out/`。推送到 `main` 後，GitHub Actions（`.github/workflows/pages.yml`）會自動建置並發佈到 GitHub Pages，網址是 https://streetfighter6.abby.md 。
 
+## Android App
+
+`android/` 是一個很小的 Android 專案，把整個網站（`out/`）放進 APK，以 WebView 顯示，因此沒有網絡也能使用。App 沒有要求網絡權限；連段影片和官網連結會交給瀏覽器或 YouTube 開啟。支援 Android 8.0 或以上版本，並需要較新的 Android System WebView（一般會自動更新）。
+
+推送到 `main` 後，GitHub Actions（`.github/workflows/android.yml`）會自動打包，APK 在該次執行的 Artifacts（`sf6-framedata-apk`）下載。手動執行時可以選擇在模擬器測試（`android/smoke_test.py`），截圖同樣在 Artifacts。
+
+App 的內容在打包時固定，網站更新後須安裝新的 APK。版本號使用 Actions 的執行編號，因此可以直接覆蓋舊版。
+
+簽署金鑰存放在 repo 的 secrets：`ANDROID_KEYSTORE_BASE64`（PKCS#12 檔案，別名 `sf6`）和 `ANDROID_KEYSTORE_PASSWORD`。更新 App 必須使用同一條金鑰，請另外保存備份。
+
 ## 數據 API
 
 以下檔案在建置時產生，內容固定，不接受參數；搜尋頁會下載全部招式，然後在瀏覽器內篩選。
