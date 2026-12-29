@@ -202,7 +202,7 @@ export function CharacterMoves({ moves, initialCombo }: { moves: Move[]; initial
           filter={filter}
           onChange={(p) => setFilter((f) => ({ ...f, ...p }))}
           display={{ ...display, modern, setModern: (v) => commit({}, { modern: v }) }}
-          placeholder={modern ? t.filter.placeholderModern : t.filter.placeholderClassic}
+          placeholder={modern && !filter.modernMissing ? t.filter.placeholderModern : t.filter.placeholderClassic}
           tools={
             <Toggle size="sm" variant="outline" pressed={open} onPressedChange={toggle}>
               {t.combo.title}

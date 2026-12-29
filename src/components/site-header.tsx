@@ -1,24 +1,18 @@
 "use client";
 
-import { MoonIcon, SearchIcon, SunIcon, UsersIcon } from "lucide-react";
+import { MoonIcon, SearchIcon, SunIcon, UsersIcon, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Command,
-  CommandDialog,
-  CommandEmpty,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { LanguageSwitch, useLanguage } from "./language";
 
 type Item = { slug: string; name: string; nameZh: string | null; moveCount: number };
 
 export function SiteHeader({ characters }: { characters: Item[] }) {
-  const router = useRouter();
+  const { slug } = useParams<{ slug?: string }>();
+  const current = useRef<HTMLAnchorElement>(null);
   const { locale, t } = useLanguage();
   const [open, setOpen] = useState(false);
 
@@ -63,30 +57,37 @@ export function SiteHeader({ characters }: { characters: Item[] }) {
           <MoonIcon className="dark:hidden" />
         </Button>
       </div>
-      <CommandDialog open={open} onOpenChange={setOpen} title={t.header.pick} description={t.header.pickHint}>
-        <Command>
-          <CommandInput placeholder={t.header.pickPlaceholder} />
-          <CommandList>
-            <CommandEmpty>{t.header.pickEmpty}</CommandEmpty>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          showCloseButton={false}
+          initialFocus={current}
+          className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)] p-3 sm:max-w-3xl sm:p-4"
+        >
+          <div className="flex items-center justify-between">
+            <DialogTitle className="text-xl font-bold">{t.header.pick}</DialogTitle>
+            <DialogClose render={<Button variant="ghost" size="icon-sm" aria-label={t.header.closePick} />}>
+              <XIcon />
+            </DialogClose>
+          </div>
+          <ul className="grid grid-cols-4 gap-px overflow-y-auto border bg-border">
             {characters.map((c) => (
-              <CommandItem
-                key={c.slug}
-                value={`${c.name} ${c.nameZh ?? ""} ${c.slug}`}
-                onSelect={() => {
-                  setOpen(false);
-                  router.push(`/characters/${c.slug}`);
-                }}
-              >
-                <span className="font-heading text-base font-semibold">{c.name}</span>
-                {locale === "zh" && c.nameZh && <span>{c.nameZh}</span>}
-                <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-                  {c.moveCount ? t.header.moves(c.moveCount) : t.header.noData}
-                </span>
-              </CommandItem>
+              <li key={c.slug} className="bg-card">
+                <Link
+                  href={`/characters/${c.slug}`}
+                  ref={c.slug === slug ? current : undefined}
+                  aria-current={c.slug === slug ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className="flex h-full min-h-12 flex-col justify-center gap-1 px-2 py-2 hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground sm:px-3"
+                >
+                  <span className="font-heading text-base leading-none font-bold sm:text-xl">{c.name}</span>
+                  {locale === "zh" && c.nameZh && <span className="text-xs leading-none">{c.nameZh}</span>}
+                  {!c.moveCount && <span className="text-xs leading-none text-muted-foreground">{t.header.noData}</span>}
+                </Link>
+              </li>
             ))}
-          </CommandList>
-        </Command>
-      </CommandDialog>
+          </ul>
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }

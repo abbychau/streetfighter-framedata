@@ -70,11 +70,17 @@ export function MoveFilters({
         variant="outline"
         spacing={0}
         aria-label={t.mode}
-        value={[display.modern ? "modern" : "classic"]}
-        onValueChange={(v) => v.length && display.setModern(v[0] === "modern")}
+        value={[filter.modernMissing ? "missing" : display.modern ? "modern" : "classic"]}
+        onValueChange={([v]) => {
+          if (!v) return;
+          // 「現代沒有的招式」只是篩選，不改動使用者選擇的模式
+          onChange({ modernMissing: v === "missing" });
+          if (v !== "missing" && (v === "modern") !== display.modern) display.setModern(v === "modern");
+        }}
       >
         <ToggleGroupItem value="classic">{t.classic}</ToggleGroupItem>
         <ToggleGroupItem value="modern">{t.modern}</ToggleGroupItem>
+        <ToggleGroupItem value="missing">{t.modernMissing}</ToggleGroupItem>
       </ToggleGroup>
       <div className="relative w-full sm:w-64">
         <SearchIcon className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -118,9 +124,6 @@ export function MoveFilters({
       />
       <Toggle size="sm" variant="outline" pressed={filter.cancel} onPressedChange={(v) => onChange({ cancel: v })}>
         {t.cancel}
-      </Toggle>
-      <Toggle size="sm" variant="outline" pressed={filter.modernMissing} onPressedChange={(v) => onChange({ modernMissing: v })}>
-        {t.modernMissing}
       </Toggle>
       <div className="flex flex-wrap gap-2 sm:ml-auto">
         {tools}
