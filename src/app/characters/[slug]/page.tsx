@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { CharacterHeader, NoMoves } from "@/components/character-header";
 import { CharacterMoves, CharacterMovesFromUrl } from "@/components/character-moves";
-import { getCharacterMoves, listCharacters } from "@/lib/queries";
+import { getCharacterMoves, getComboVideos, listCharacters } from "@/lib/queries";
 
 export const dynamicParams = false;
 
@@ -17,7 +17,12 @@ export default async function CharacterPage(props: PageProps<"/characters/[slug]
 
   return (
     <main className="flex h-[calc(100dvh-3rem)] flex-col">
-      <CharacterHeader character={all[i]} prev={all[(i - 1 + all.length) % all.length]} next={all[(i + 1) % all.length]} />
+      <CharacterHeader
+        character={all[i]}
+        videos={getComboVideos(slug)}
+        prev={all[(i - 1 + all.length) % all.length]}
+        next={all[(i + 1) % all.length]}
+      />
       {moves.length ? (
         // 分享連結的連段在網址參數內，瀏覽器才知道；預先產生的頁面先顯示招式表
         <Suspense key={slug} fallback={<CharacterMoves moves={moves} initialCombo={null} />}>

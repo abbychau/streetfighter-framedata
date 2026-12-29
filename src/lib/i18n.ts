@@ -1,5 +1,5 @@
 import type { HitState, RouteKind } from "./combo";
-import type { BlockFilter, PropertyFilter } from "./types";
+import type { BlockFilter, ComboVideo, PropertyFilter, VideoLanguage } from "./types";
 
 /**
  * 介面文字。新增語言時：在 LOCALES 加上代號，再加一份與 zh 相同結構的文字。
@@ -38,7 +38,7 @@ const zh = {
   home: {
     title: "選擇角色，查看招式幀數",
     summary: (characters: number, moves: number, date: string) =>
-      `${characters} 個角色，${moves} 招。數據來自 streetfighter.com，於${date}擷取。`,
+      `${characters} 個角色，${moves} 招。數據和角色圖片來自 streetfighter.com（© CAPCOM），於${date}擷取。`,
     searchPlaceholder: "搜尋招式，例如 隆 波動拳",
     search: "搜尋",
     card: (vitality: number | null, moves: number) => `體力 ${vitality}，${moves} 招`,
@@ -49,6 +49,13 @@ const zh = {
     source: "官網原表",
     neighbours: "上一個／下一個角色",
     empty: (name: string) => `官網尚未公佈 ${name} 的幀數資料，公佈後重新擷取即可顯示。`,
+  },
+  videos: {
+    open: (n: number) => `連段影片（${n}）`,
+    title: (name: string) => `${name} 連段影片`,
+    note: "由 YouTube 玩家製作，按發佈日期由新到舊排列。較舊的影片可能與目前版本的數據不同。",
+    modes: { classic: "經典模式", both: "經典和現代模式", modern: "現代模式" } as Record<ComboVideo["mode"], string>,
+    languages: { zh: "中文", en: "英文", ja: "日文" } as Record<VideoLanguage, string>,
   },
   search: {
     title: "搜尋招式",
@@ -287,7 +294,7 @@ const en: Dict = {
   home: {
     title: "Pick a character to see their frame data",
     summary: (characters, moves, date) =>
-      `${characters} characters, ${moves} moves. Data from streetfighter.com, collected on ${date}.`,
+      `${characters} characters, ${moves} moves. Data and character art from streetfighter.com (© CAPCOM), collected on ${date}.`,
     searchPlaceholder: "Search moves, e.g. Ryu Hadoken",
     search: "Search",
     card: (vitality, moves) => `${vitality} health, ${plural(moves, "move")}`,
@@ -298,6 +305,13 @@ const en: Dict = {
     source: "official table",
     neighbours: "Previous / next character",
     empty: (name) => `The official site has not published frame data for ${name} yet. Collect the data again once it has.`,
+  },
+  videos: {
+    open: (n) => `Combo videos (${n})`,
+    title: (name) => `${name} combo videos`,
+    note: "Made by players on YouTube, newest first. Older videos may not match the current version of the game.",
+    modes: { classic: "Classic", both: "Classic and Modern", modern: "Modern" },
+    languages: { zh: "Chinese", en: "English", ja: "Japanese" },
   },
   search: {
     title: "Search moves",

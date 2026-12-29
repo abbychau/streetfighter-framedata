@@ -60,6 +60,21 @@ export type Character = {
   moveCount: number;
 };
 
+export type VideoLanguage = "zh" | "en" | "ja";
+
+/** YouTube 連段影片（data/combo-videos.json） */
+export type ComboVideo = {
+  id: string;
+  title: string;
+  channel: string;
+  lang: VideoLanguage;
+  /** 影片示範的操作模式 */
+  mode: "classic" | "modern" | "both";
+  length: string;
+  /** 發佈日期 YYYY-MM-DD */
+  date: string;
+};
+
 export const SORT_KEYS = ["startup", "hit", "block", "damage"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 export type Sort = { key: SortKey; dir: "asc" | "desc" } | null;

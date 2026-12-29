@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import type { Locale } from "@/lib/i18n";
 import type { Character } from "@/lib/types";
 import { PageTitle, useLanguage } from "./language";
+import { Portrait } from "./portrait";
 
 export function CharacterList({ characters, date }: { characters: Character[]; date: Record<Locale, string> }) {
   const { locale, t: dict } = useLanguage();
@@ -32,18 +33,21 @@ export function CharacterList({ characters, date }: { characters: Character[]; d
         </form>
       </div>
       <ul className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        {characters.map((c) => (
+        {characters.map((c, i) => (
           <li key={c.slug} className="bg-card">
             <Link
               href={`/characters/${c.slug}`}
-              className="flex h-full flex-col gap-3 p-3 hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 sm:p-4"
+              className="flex h-full hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2"
             >
-              <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="font-heading text-2xl leading-none font-bold sm:text-3xl">{c.name}</span>
-                {locale === "zh" && c.nameZh && <span className="text-sm leading-none font-medium">{c.nameZh}</span>}
-              </span>
-              <span className="mt-auto text-xs text-muted-foreground tabular-nums">
-                {c.moveCount ? t.card(c.vitality, c.moveCount) : t.cardEmpty}
+              <Portrait slug={c.slug} eager={i < 10} className="h-auto min-h-16 w-16 sm:min-h-24 sm:w-24" />
+              <span className="flex min-w-0 flex-1 flex-col gap-2 p-2 sm:p-3">
+                <span className="flex flex-col gap-1.5">
+                  <span className="font-heading text-xl leading-none font-bold sm:text-2xl">{c.name}</span>
+                  {locale === "zh" && c.nameZh && <span className="text-sm leading-none font-medium">{c.nameZh}</span>}
+                </span>
+                <span className="mt-auto text-xs break-keep text-muted-foreground tabular-nums">
+                  {c.moveCount ? t.card(c.vitality, c.moveCount) : t.cardEmpty}
+                </span>
               </span>
             </Link>
           </li>

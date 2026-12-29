@@ -182,10 +182,8 @@ export function MoveTable({
                     <TableCell className="text-right">{m.saGain}</TableCell>
                   </>
                 )}
-                <TableCell className="min-w-64 pr-5 text-xs whitespace-normal text-muted-foreground">
-                  <span className="line-clamp-2">
-                    {(locale === "zh" ? m.notesZh : m.notes).replaceAll("\n", " / ")}
-                  </span>
+                <TableCell className="min-w-64 pr-5 text-xs whitespace-normal text-muted-foreground sm:min-w-[32rem]">
+                  {(locale === "zh" ? m.notesZh : m.notes).replaceAll("\n", " / ")}
                 </TableCell>
               </TableRow>
             </Fragment>
